@@ -48,7 +48,7 @@ func TestByDateAstronomyAPISuccessReturnsImageURL(t *testing.T) {
 	}
 	provider := &mockImageProvider{imageURL: "https://cdn.example.test/moon.png"}
 	service := NewService(nil, location)
-	service.ConfigureByDate("astronomyapi", provider, nil, time.Hour)
+	service.ConfigureByDate("astronomyapi", provider, nil, nil, time.Hour)
 
 	response, err := service.ByDate(context.Background(), "2026-05-13", "Asia/Bangkok")
 	if err != nil {
@@ -75,7 +75,7 @@ func TestByDateAstronomyAPIFailureFallsBackToInternalCalculation(t *testing.T) {
 		t.Fatal(err)
 	}
 	service := NewService(nil, location)
-	service.ConfigureByDate("astronomyapi", &mockImageProvider{err: fmt.Errorf("upstream down")}, nil, time.Hour)
+	service.ConfigureByDate("astronomyapi", &mockImageProvider{err: fmt.Errorf("upstream down")}, nil, nil, time.Hour)
 
 	response, err := service.ByDate(context.Background(), "2026-05-13", "Asia/Bangkok")
 	if err != nil {
@@ -121,7 +121,7 @@ func TestByDateUsesCache(t *testing.T) {
 	cache := &memoryByDateCache{}
 	provider := &mockImageProvider{imageURL: "https://cdn.example.test/moon.png"}
 	service := NewService(nil, location)
-	service.ConfigureByDate("astronomyapi", provider, cache, time.Hour)
+	service.ConfigureByDate("astronomyapi", provider, nil, cache, time.Hour)
 
 	if _, err := service.ByDate(context.Background(), "2026-05-13", "Asia/Bangkok"); err != nil {
 		t.Fatal(err)
@@ -143,7 +143,7 @@ func TestNormalizeByDateAddsThaiLabelsAndSource(t *testing.T) {
 		Illumination: 12.34,
 		MoonAge:      26.78,
 	}
-	response := normalizeByDate(result, "https://cdn.example.test/moon.png", "astronomyapi", false)
+	response := normalizeByDate(result, "https://cdn.example.test/moon.png", "test alt", 730, 730, "", 0, 0, 0, 0, 0, 0, 0, "astronomyapi", "astronomyapi", false)
 
 	if response.MoonPhaseNameTh != "ข้างแรมเสี้ยว" {
 		t.Fatalf("MoonPhaseNameTh = %q", response.MoonPhaseNameTh)
@@ -151,4 +151,92 @@ func TestNormalizeByDateAddsThaiLabelsAndSource(t *testing.T) {
 	if response.Source.Provider != "astronomyapi" || response.Source.Name != "AstronomyAPI Studio Moon Phase" {
 		t.Fatalf("source not normalized: %+v", response.Source)
 	}
+}
+
+func TestByDateNASASVSSuccessReturnsImageAndData(t *testing.T) {
+	location, err := time.LoadLocation("Asia/Bangkok")
+	if err != nil {
+		t.Fatal(err)
+	}
+	nasaProvider := &mockNASASVSProvider{
+		data: NASASVSPhaseData{
+			Image: NASASVSImage{
+				URL:      "https://svs.gsfc.nasa.gov/vis/test/moon.jpg",
+				AltText:  "Moon on 2026-06-18",
+				Width:    730,
+				Height:   730,
+			},
+			Time:     "2026-06-18T05:00",
+			Phase:    13.67,
+			Age:      3.087,
+			Diameter: 1955.2,
+			Distance: 366574.0,
+		},
+	}
+	service := NewService(nil, location)
+	service.ConfigureByDate("nasa_svs", nil, nasaProvider, nil, time.Hour)
+
+	response, err := service.ByDate(context.Background(), "2026-06-18", "Asia/Bangkok")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if response.ImageURL != nasaProvider.data.Image.URL {
+		t.Fatalf("ImageURL = %q, want %q", response.ImageURL, nasaProvider.data.Image.URL)
+	}
+	if response.ImageAltText != "Moon on 2026-06-18" {
+		t.Fatalf("ImageAltText = %q", response.ImageAltText)
+	}
+	if response.ResolvedTimeUTC != "2026-06-18T05:00" {
+		t.Fatalf("ResolvedTimeUTC = %q", response.ResolvedTimeUTC)
+	}
+	if response.DistanceKm != 366574.0 {
+		t.Fatalf("DistanceKm = %f", response.DistanceKm)
+	}
+	if response.Source.Provider != "nasa_svs" {
+		t.Fatalf("Source.Provider = %q, want nasa_svs", response.Source.Provider)
+	}
+	if response.Source.Credit != "NASA Scientific Visualization Studio" {
+		t.Fatalf("Source.Credit = %q", response.Source.Credit)
+	}
+	if response.Source.FallbackUsed {
+		t.Fatal("FallbackUsed = true, want false")
+	}
+}
+
+func TestByDateNASASVSFailureFallsBackToInternal(t *testing.T) {
+	location, err := time.LoadLocation("Asia/Bangkok")
+	if err != nil {
+		t.Fatal(err)
+	}
+	nasaProvider := &mockNASASVSProvider{err: fmt.Errorf("nasa down")}
+	service := NewService(nil, location)
+	service.ConfigureByDate("nasa_svs", nil, nasaProvider, nil, time.Hour)
+
+	response, err := service.ByDate(context.Background(), "2026-06-18", "Asia/Bangkok")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if response.ImageURL != "" {
+		t.Fatalf("ImageURL = %q, want empty fallback", response.ImageURL)
+	}
+	if !response.Source.FallbackUsed {
+		t.Fatal("FallbackUsed = false, want true")
+	}
+	if response.Source.Provider != "internal" {
+		t.Fatalf("Source.Provider = %q, want internal", response.Source.Provider)
+	}
+}
+
+type mockNASASVSProvider struct {
+	data NASASVSPhaseData
+	err  error
+}
+
+func (p *mockNASASVSProvider) GetMoonPhaseData(ctx context.Context, utcTimestamp string) (NASASVSPhaseData, error) {
+	if p.err != nil {
+		return NASASVSPhaseData{}, p.err
+	}
+	return p.data, nil
 }

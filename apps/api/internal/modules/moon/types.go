@@ -49,9 +49,19 @@ type ByDateResponse struct {
 	Illumination             float64      `json:"illumination"`
 	MoonAge                  float64      `json:"moonAge"`
 	ImageURL                 string       `json:"imageUrl"`
-	ImageSource              string       `json:"imageSource"`
+	ImageAltText             string       `json:"imageAltText"`
+	ImageWidth               int          `json:"imageWidth"`
+	ImageHeight              int          `json:"imageHeight"`
 	Interpretation           string       `json:"interpretation"`
 	CalculationMethodVersion string       `json:"calculationMethodVersion"`
+	ResolvedTimeUTC          string       `json:"resolvedTimeUtc"`
+	DistanceKm               float64      `json:"distanceKm"`
+	DiameterArcsec           float64      `json:"diameterArcsec"`
+	PosAngle                 float64      `json:"posAngle"`
+	SubSolarLon              float64      `json:"subSolarLon"`
+	SubSolarLat              float64      `json:"subSolarLat"`
+	SubEarthLon              float64      `json:"subEarthLon"`
+	SubEarthLat              float64      `json:"subEarthLat"`
 	Source                   ByDateSource `json:"source"`
 }
 
@@ -59,6 +69,8 @@ type ByDateSource struct {
 	Provider     string `json:"provider"`
 	Name         string `json:"name"`
 	FallbackUsed bool   `json:"fallbackUsed"`
+	API          string `json:"api"`
+	Credit       string `json:"credit"`
 }
 
 type BirthdayRequest struct {
