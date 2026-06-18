@@ -4,14 +4,16 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import { Card } from "@/components/ui/card";
-import { ErrorState, LoadingState } from "@/components/ui/state";
+import { ErrorState } from "@/components/ui/state";
+import { MoonVisualCard } from "./moon-visual-card";
+import { MoonDataPanel } from "./moon-data-panel";
+import { MoonAdvancedData } from "./moon-advanced-data";
+import { MoonLoadingSkeleton } from "./moon-loading-skeleton";
 
 const timezone = "Asia/Bangkok";
 
 export function MoonByDate() {
   const [date, setDate] = useState(() => formatLocalDate(new Date()));
-  const [imageLoaded, setImageLoaded] = useState(false);
-  const [imageFailed, setImageFailed] = useState(false);
 
   const query = useQuery({
     queryKey: ["moon-by-date", date, timezone],
@@ -19,112 +21,71 @@ export function MoonByDate() {
   });
 
   const moon = query.data;
-  const showImage = Boolean(moon?.imageUrl && !imageFailed);
+  const isNasa = moon && !moon.source.fallbackUsed;
 
   return (
-    <div className="space-y-5">
-      <Card className="bg-white/80">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-6">
+      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#0a0a1a] via-[#12102a] to-[#1a0a2a] p-6 sm:p-8">
+        <div className="pointer-events-none absolute inset-0">
+          <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-lilac/10 blur-[100px]" />
+          <div className="absolute -left-20 bottom-0 h-48 w-48 rounded-full bg-sky/10 blur-[80px]" />
+        </div>
+
+        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-sm text-ink/55">Moon phase studio · {timezone}</p>
-            <h1 className="mt-3 text-3xl font-semibold leading-tight sm:text-4xl">เลือกวันที่เพื่อดูพระจันทร์</h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-ink/70">
-              ภาพมาจาก AstronomyAPI ผ่าน Moodora backend ส่วนคำอ่านเป็นแนว self-reflection เท่านั้น
+            <div className="flex items-center gap-2">
+              <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+                Moon Phase Studio
+              </h1>
+            </div>
+            <p className="mt-2 max-w-lg text-sm leading-6 text-white/50">
+              Explore today&apos;s Moon through NASA visual data
             </p>
+            {isNasa && (
+              <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-lilac/30 bg-lilac/10 px-3 py-1 text-xs text-lilac">
+                <span className="h-1.5 w-1.5 rounded-full bg-lilac animate-pulse" />
+                NASA SVS Live Data
+              </span>
+            )}
           </div>
-          <label className="flex flex-col gap-2 text-sm font-semibold text-ink/70">
+
+          <label className="flex flex-col gap-2 text-sm font-semibold text-white/50">
             Date
             <input
-              className="h-12 rounded-2xl border border-white bg-white px-4 text-base text-ink shadow-sm outline-none transition focus:border-lilac"
+              className="h-12 rounded-2xl border border-white/10 bg-white/5 px-4 text-base text-white outline-none transition focus:border-lilac focus:ring-1 focus:ring-lilac/50"
               type="date"
               value={date}
-              onChange={(event) => {
-                setImageLoaded(false);
-                setImageFailed(false);
-                setDate(event.target.value);
-              }}
+              onChange={(event) => setDate(event.target.value)}
             />
           </label>
         </div>
-      </Card>
+      </div>
 
-      {query.isLoading && <LoadingState label="Generating moon view..." />}
-      {query.isError && <ErrorState message="Moon data is unavailable. Check that apps/api is running." />}
+      {query.isLoading && <MoonLoadingSkeleton />}
+      {query.isError && (
+        <ErrorState message="Moon data is unavailable. Please check that the API server is running." />
+      )}
 
       {moon && (
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)]">
-          <Card className="overflow-hidden bg-[#0F1020] p-0 text-white">
-            <div className="relative aspect-[4/5] w-full">
-              {showImage && !imageLoaded && (
-                <div className="absolute inset-0 grid place-items-center bg-[#0F1020] text-sm text-white/65">
-                  Loading image...
-                </div>
-              )}
-              {showImage ? (
-                <img
-                  alt={`${moon.moonPhaseNameEn} on ${moon.targetDate}`}
-                  className="h-full w-full object-cover"
-                  src={moon.imageUrl}
-                  onLoad={() => setImageLoaded(true)}
-                  onError={() => setImageFailed(true)}
-                />
-              ) : (
-                <div className="grid h-full place-items-center px-8 text-center">
-                  <div>
-                    <div className="mx-auto grid h-32 w-32 place-items-center rounded-full bg-white/10 text-6xl">☾</div>
-                    <p className="mt-5 text-sm leading-6 text-white/70">
-                      Moon image is not available for this date. Internal phase calculation is still shown below.
-                    </p>
-                  </div>
-                </div>
-              )}
+        <div className="animate-fade-in">
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)]">
+            <MoonVisualCard moon={moon} />
+            <div className="space-y-4">
+              <MoonDataPanel moon={moon} />
+              <MoonAdvancedData moon={moon} />
             </div>
-          </Card>
+          </div>
 
-          <div className="space-y-5">
-            {moon.source.fallbackUsed && (
-              <Card className="border-peach/60 bg-peach/20">
-                <p className="text-sm font-semibold">Using internal fallback</p>
-                <p className="mt-2 text-sm leading-6 text-ink/70">
-                  AstronomyAPI image generation failed or was not configured, so Moodora returned internal moon data.
-                </p>
-              </Card>
-            )}
-
-            <Card>
-              <p className="text-sm text-ink/55">{moon.targetDate} · {moon.timezone}</p>
-              <h2 className="mt-2 text-2xl font-semibold">{moon.moonPhaseNameTh}</h2>
-              <p className="mt-1 text-sm text-ink/55">{moon.moonPhaseNameEn}</p>
-              <div className="mt-5 grid grid-cols-2 gap-3">
-                <Metric label="Illumination" value={`${moon.illumination.toFixed(2)}%`} />
-                <Metric label="Moon age" value={`${moon.moonAge.toFixed(2)} days`} />
-              </div>
-            </Card>
-
-            <Card>
-              <h2 className="text-lg font-semibold">Reflection</h2>
-              <p className="mt-3 text-sm leading-7 text-ink/70">{moon.interpretation}</p>
-            </Card>
-
-            <Card>
-              <h2 className="text-lg font-semibold">Source</h2>
-              <p className="mt-3 text-sm leading-6 text-ink/65">{moon.source.name}</p>
-              <p className="mt-1 text-xs text-ink/45">
-                imageSource: {moon.imageSource} · {moon.calculationMethodVersion}
+          {moon.source.fallbackUsed && (
+            <Card className="mt-5 border-peach/30 bg-peach/10 backdrop-blur">
+              <p className="text-sm font-semibold text-peach-dark">NASA unavailable</p>
+              <p className="mt-2 text-sm leading-6 text-white/60">
+                NASA SVS Dial-A-Moon was unavailable for this date. Showing calculated moon data as fallback.
               </p>
             </Card>
-          </div>
+          )}
         </div>
       )}
-    </div>
-  );
-}
-
-function Metric({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-2xl bg-mist px-4 py-3">
-      <p className="text-xs text-ink/50">{label}</p>
-      <p className="mt-1 text-lg font-semibold">{value}</p>
     </div>
   );
 }
