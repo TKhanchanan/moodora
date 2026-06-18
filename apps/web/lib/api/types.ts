@@ -151,6 +151,25 @@ export type DailyInsight = {
   message?: string;
 };
 
+export type MoonByDate = {
+  targetDate: string;
+  timezone: string;
+  moonPhase: string;
+  moonPhaseNameTh: string;
+  moonPhaseNameEn: string;
+  illumination: number;
+  moonAge: number;
+  imageUrl: string;
+  imageSource: string;
+  interpretation: string;
+  calculationMethodVersion: string;
+  source: {
+    provider: string;
+    name: string;
+    fallbackUsed: boolean;
+  };
+};
+
 export type Wallet = {
   id: string;
   userId: string;

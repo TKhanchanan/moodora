@@ -5,6 +5,7 @@ import { ServiceWorker } from "./service-worker";
 
 const nav = [
   { href: "/daily", label: "Daily" },
+  { href: "/moon", label: "Moon" },
   { href: "/tarot", label: "Tarot" },
   { href: "/wallet", label: "Wallet" },
   { href: "/profile", label: "Profile" }

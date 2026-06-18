@@ -17,11 +17,25 @@ type Config struct {
 	AppPort     int
 	AppTimezone *time.Location
 
-	DatabaseURL string
-	RedisURL    string
-	Storage     StorageConfig
-	DevUserID   string
-	CORS        CORSConfig
+	DatabaseURL  string
+	RedisURL     string
+	Storage      StorageConfig
+	AstronomyAPI AstronomyAPIConfig
+	Moon         MoonConfig
+	DevUserID    string
+	CORS         CORSConfig
+}
+
+type AstronomyAPIConfig struct {
+	AppID          string
+	AppSecret      string
+	BaseURL        string
+	TimeoutSeconds int
+}
+
+type MoonConfig struct {
+	Provider        string
+	CacheTTLSeconds int
 }
 
 type StorageConfig struct {
@@ -49,6 +63,14 @@ func Load() (Config, error) {
 	if err != nil {
 		return Config{}, fmt.Errorf("parse APP_PORT: %w", err)
 	}
+	astronomyTimeout, err := positiveIntEnv("ASTRONOMY_API_TIMEOUT_SECONDS", "10")
+	if err != nil {
+		return Config{}, err
+	}
+	moonCacheTTL, err := positiveIntEnv("MOON_CACHE_TTL_SECONDS", "86400")
+	if err != nil {
+		return Config{}, err
+	}
 
 	cfg := Config{
 		AppName:     getEnv("APP_NAME", "Moodora"),
@@ -58,6 +80,16 @@ func Load() (Config, error) {
 		DatabaseURL: os.Getenv("DATABASE_URL"),
 		RedisURL:    os.Getenv("REDIS_URL"),
 		DevUserID:   os.Getenv("DEV_USER_ID"),
+		AstronomyAPI: AstronomyAPIConfig{
+			AppID:          os.Getenv("ASTRONOMY_API_APP_ID"),
+			AppSecret:      os.Getenv("ASTRONOMY_API_APP_SECRET"),
+			BaseURL:        getEnv("ASTRONOMY_API_BASE_URL", "https://api.astronomyapi.com"),
+			TimeoutSeconds: astronomyTimeout,
+		},
+		Moon: MoonConfig{
+			Provider:        getEnv("MOON_PROVIDER", "astronomyapi"),
+			CacheTTLSeconds: moonCacheTTL,
+		},
 		CORS: CORSConfig{
 			AllowedOrigins: splitCSV(getEnv("CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")),
 		},
@@ -117,6 +149,14 @@ func getEnv(key string, fallback string) string {
 		return fallback
 	}
 	return value
+}
+
+func positiveIntEnv(key string, fallback string) (int, error) {
+	parsed, err := strconv.Atoi(getEnv(key, fallback))
+	if err != nil || parsed <= 0 {
+		return 0, fmt.Errorf("%s must be a positive integer", key)
+	}
+	return parsed, nil
 }
 
 func splitCSV(value string) []string {

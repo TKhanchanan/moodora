@@ -6,6 +6,7 @@ import type {
   CreateTarotReadingRequest,
   DailyInsight,
   HealthResponse,
+  MoonByDate,
   TarotCardsResponse,
   TarotReading,
   TarotSpreadsResponse,
@@ -54,6 +55,10 @@ export const api = {
   health: () => apiFetch<HealthResponse>("/health"),
   version: () => apiFetch<VersionResponse>("/api/v1/version"),
   dailyInsight: () => apiFetch<DailyInsight>("/api/v1/daily-insights/today"),
+  moonByDate: (date: string, timezone = "Asia/Bangkok") => {
+    const params = new URLSearchParams({ date, timezone });
+    return apiFetch<MoonByDate>(`/api/v1/moon/by-date?${params.toString()}`);
+  },
   tarotCards: () => apiFetch<TarotCardsResponse>("/api/v1/tarot/cards"),
   tarotSpreads: () => apiFetch<TarotSpreadsResponse>("/api/v1/tarot/spreads"),
   tarotReading: (id: string) => apiFetch<TarotReading>(`/api/v1/tarot/readings/${id}`),

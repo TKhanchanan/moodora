@@ -3,6 +3,7 @@ package moon
 import "time"
 
 const CalculationMethodVersion = "moon_phase_v1"
+const AstronomyAPICalculationMethodVersion = "astronomyapi_studio_moon_phase_v1"
 
 type PhaseResult struct {
 	TargetDate               string  `json:"targetDate"`
@@ -37,6 +38,27 @@ type ReportResponse struct {
 	CalculationMethodVersion string         `json:"calculationMethodVersion"`
 	Source                   Source         `json:"source"`
 	CreatedAt                time.Time      `json:"createdAt"`
+}
+
+type ByDateResponse struct {
+	TargetDate               string       `json:"targetDate"`
+	Timezone                 string       `json:"timezone"`
+	MoonPhase                string       `json:"moonPhase"`
+	MoonPhaseNameTh          string       `json:"moonPhaseNameTh"`
+	MoonPhaseNameEn          string       `json:"moonPhaseNameEn"`
+	Illumination             float64      `json:"illumination"`
+	MoonAge                  float64      `json:"moonAge"`
+	ImageURL                 string       `json:"imageUrl"`
+	ImageSource              string       `json:"imageSource"`
+	Interpretation           string       `json:"interpretation"`
+	CalculationMethodVersion string       `json:"calculationMethodVersion"`
+	Source                   ByDateSource `json:"source"`
+}
+
+type ByDateSource struct {
+	Provider     string `json:"provider"`
+	Name         string `json:"name"`
+	FallbackUsed bool   `json:"fallbackUsed"`
 }
 
 type BirthdayRequest struct {

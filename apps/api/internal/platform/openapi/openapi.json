@@ -272,6 +272,24 @@
         }
       }
     },
+    "/api/v1/moon/by-date": {
+      "get": {
+        "tags": ["Moon"],
+        "summary": "Get moon phase and Studio image by date",
+        "parameters": [
+          { "name": "date", "in": "query", "required": true, "schema": { "type": "string", "format": "date", "example": "2026-05-13" } },
+          { "name": "timezone", "in": "query", "required": false, "schema": { "type": "string", "default": "Asia/Bangkok" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Moon by-date response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MoonByDate" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
     "/api/v1/moon/birthday": {
       "post": {
         "tags": ["Moon"],
@@ -610,6 +628,32 @@
           "calculationMethodVersion": { "type": "string", "example": "moon_phase_v1" },
           "source": { "$ref": "#/components/schemas/MoonSource" },
           "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "MoonByDate": {
+        "type": "object",
+        "required": ["targetDate", "timezone", "moonPhase", "moonPhaseNameTh", "moonPhaseNameEn", "illumination", "moonAge", "imageUrl", "imageSource", "interpretation", "calculationMethodVersion", "source"],
+        "properties": {
+          "targetDate": { "type": "string", "format": "date" },
+          "timezone": { "type": "string", "example": "Asia/Bangkok" },
+          "moonPhase": { "$ref": "#/components/schemas/MoonPhase" },
+          "moonPhaseNameTh": { "type": "string", "example": "จันทร์เพ็ญ" },
+          "moonPhaseNameEn": { "type": "string", "example": "Full Moon" },
+          "illumination": { "type": "number", "format": "double", "minimum": 0, "maximum": 100 },
+          "moonAge": { "type": "number", "format": "double", "minimum": 0, "maximum": 30 },
+          "imageUrl": { "type": "string" },
+          "imageSource": { "type": "string", "example": "astronomyapi" },
+          "interpretation": { "type": "string" },
+          "calculationMethodVersion": { "type": "string", "example": "astronomyapi_studio_moon_phase_v1" },
+          "source": { "$ref": "#/components/schemas/MoonByDateSource" }
+        }
+      },
+      "MoonByDateSource": {
+        "type": "object",
+        "properties": {
+          "provider": { "type": "string", "example": "astronomyapi" },
+          "name": { "type": "string", "example": "AstronomyAPI Studio Moon Phase" },
+          "fallbackUsed": { "type": "boolean" }
         }
       },
       "MoonPhase": {

@@ -21,6 +21,7 @@ func NewHandler(service *Service, resolveUser UserResolver) *Handler {
 
 func (h *Handler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/moon/today", h.today)
+	mux.HandleFunc("GET /api/v1/moon/by-date", h.byDate)
 	mux.HandleFunc("POST /api/v1/moon/birthday", h.birthday)
 	mux.HandleFunc("GET /api/v1/moon/reports/{id}", h.getReport)
 }
@@ -28,6 +29,21 @@ func (h *Handler) Register(mux *http.ServeMux) {
 func (h *Handler) today(w http.ResponseWriter, r *http.Request) {
 	report, err := h.service.Today(r.Context(), h.resolveUser(r))
 	writeMoon(w, report, err)
+}
+
+func (h *Handler) byDate(w http.ResponseWriter, r *http.Request) {
+	query := r.URL.Query()
+	response, err := h.service.ByDate(r.Context(), query.Get("date"), query.Get("timezone"))
+	if err != nil {
+		switch err.Error() {
+		case "date is required", "date must use YYYY-MM-DD", "invalid timezone":
+			httputil.Error(w, http.StatusBadRequest, "invalid_request", err.Error())
+		default:
+			httputil.Error(w, http.StatusInternalServerError, "internal_error", "moon request failed")
+		}
+		return
+	}
+	httputil.JSON(w, http.StatusOK, response)
 }
 
 func (h *Handler) birthday(w http.ResponseWriter, r *http.Request) {

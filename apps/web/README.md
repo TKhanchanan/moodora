@@ -37,6 +37,7 @@ http://localhost:3000
 ## Routes
 
 - `/` and `/daily`: daily dashboard from `GET /api/v1/daily-insights/today`
+- `/moon`: date-based moon phase view from `GET /api/v1/moon/by-date`
 - `/tarot`: Tarot cards, spreads, and reading creation
 - `/tarot/result/[id]`: backend Tarot reading result
 - `/wallet`: wallet, check-in, and coin transactions

@@ -45,6 +45,7 @@ func TestEmbeddedSpecDocumentsCurrentRoutes(t *testing.T) {
 		"/api/v1/avoidance/today",
 		"/api/v1/daily-insights/today",
 		"/api/v1/moon/today",
+		"/api/v1/moon/by-date",
 		"/api/v1/moon/birthday",
 		"/api/v1/moon/reports/{id}",
 	}

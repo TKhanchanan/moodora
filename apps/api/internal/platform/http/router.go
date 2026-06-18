@@ -2,7 +2,8 @@ package http
 
 import (
 	"fmt"
-	"net/http"
+	stdhttp "net/http"
+	"time"
 
 	"github.com/moodora/moodora/apps/api/internal/modules/checkin"
 	"github.com/moodora/moodora/apps/api/internal/modules/lifestyle"
@@ -12,8 +13,8 @@ import (
 	"github.com/moodora/moodora/apps/api/internal/platform/openapi"
 )
 
-func NewRouter(deps Dependencies) http.Handler {
-	mux := http.NewServeMux()
+func NewRouter(deps Dependencies) stdhttp.Handler {
+	mux := stdhttp.NewServeMux()
 
 	mux.HandleFunc("GET /health", healthHandler(deps))
 	mux.HandleFunc("GET /api/v1/version", versionHandler(deps))
@@ -24,7 +25,7 @@ func NewRouter(deps Dependencies) http.Handler {
 	tarotHandler.Register(mux)
 
 	walletService := wallet.NewService(deps.DB)
-	resolveDevUser := func(r *http.Request) (string, error) {
+	resolveDevUser := func(r *stdhttp.Request) (string, error) {
 		if deps.Config.DevUserID == "" {
 			return "", fmt.Errorf("DEV_USER_ID must be configured for development wallet endpoints")
 		}
@@ -34,12 +35,23 @@ func NewRouter(deps Dependencies) http.Handler {
 	checkin.NewHandler(checkin.NewService(deps.DB, walletService, deps.Config.AppTimezone), resolveDevUser).Register(mux)
 
 	lifestyleService := lifestyle.NewService(lifestyle.NewRepository(deps.DB), deps.Config.AppTimezone)
-	lifestyle.NewHandler(lifestyleService, func(r *http.Request) string {
+	lifestyle.NewHandler(lifestyleService, func(r *stdhttp.Request) string {
 		return deps.Config.DevUserID
 	}).Register(mux)
 
 	moonService := moon.NewService(moon.NewRepository(deps.DB), deps.Config.AppTimezone)
-	moon.NewHandler(moonService, func(r *http.Request) string {
+	moonService.ConfigureByDate(
+		deps.Config.Moon.Provider,
+		moon.AstronomyAPIProvider{
+			HTTPClient: &stdhttp.Client{Timeout: time.Duration(deps.Config.AstronomyAPI.TimeoutSeconds) * time.Second},
+			AppID:      deps.Config.AstronomyAPI.AppID,
+			AppSecret:  deps.Config.AstronomyAPI.AppSecret,
+			BaseURL:    deps.Config.AstronomyAPI.BaseURL,
+		},
+		moon.RedisByDateCache{Client: deps.Redis},
+		time.Duration(deps.Config.Moon.CacheTTLSeconds)*time.Second,
+	)
+	moon.NewHandler(moonService, func(r *stdhttp.Request) string {
 		return deps.Config.DevUserID
 	}).Register(mux)
 
