@@ -48,6 +48,10 @@ func NewRouter(deps Dependencies) stdhttp.Handler {
 			AppSecret:  deps.Config.AstronomyAPI.AppSecret,
 			BaseURL:    deps.Config.AstronomyAPI.BaseURL,
 		},
+		moon.NASASVSProvider{
+			HTTPClient: &stdhttp.Client{Timeout: time.Duration(deps.Config.NASASVS.TimeoutSeconds) * time.Second},
+			BaseURL:    deps.Config.NASASVS.BaseURL,
+		},
 		moon.RedisByDateCache{Client: deps.Redis},
 		time.Duration(deps.Config.Moon.CacheTTLSeconds)*time.Second,
 	)

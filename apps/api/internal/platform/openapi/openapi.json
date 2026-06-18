@@ -632,7 +632,7 @@
       },
       "MoonByDate": {
         "type": "object",
-        "required": ["targetDate", "timezone", "moonPhase", "moonPhaseNameTh", "moonPhaseNameEn", "illumination", "moonAge", "imageUrl", "imageSource", "interpretation", "calculationMethodVersion", "source"],
+        "required": ["targetDate", "timezone", "moonPhase", "moonPhaseNameTh", "moonPhaseNameEn", "illumination", "moonAge", "imageUrl", "interpretation", "calculationMethodVersion", "source"],
         "properties": {
           "targetDate": { "type": "string", "format": "date" },
           "timezone": { "type": "string", "example": "Asia/Bangkok" },
@@ -642,18 +642,30 @@
           "illumination": { "type": "number", "format": "double", "minimum": 0, "maximum": 100 },
           "moonAge": { "type": "number", "format": "double", "minimum": 0, "maximum": 30 },
           "imageUrl": { "type": "string" },
-          "imageSource": { "type": "string", "example": "astronomyapi" },
+          "imageAltText": { "type": "string" },
+          "imageWidth": { "type": "integer" },
+          "imageHeight": { "type": "integer" },
           "interpretation": { "type": "string" },
-          "calculationMethodVersion": { "type": "string", "example": "astronomyapi_studio_moon_phase_v1" },
+          "calculationMethodVersion": { "type": "string", "example": "nasa_svs_dialamoon_v1" },
+          "resolvedTimeUtc": { "type": "string" },
+          "distanceKm": { "type": "number" },
+          "diameterArcsec": { "type": "number" },
+          "posAngle": { "type": "number" },
+          "subSolarLon": { "type": "number" },
+          "subSolarLat": { "type": "number" },
+          "subEarthLon": { "type": "number" },
+          "subEarthLat": { "type": "number" },
           "source": { "$ref": "#/components/schemas/MoonByDateSource" }
         }
       },
       "MoonByDateSource": {
         "type": "object",
         "properties": {
-          "provider": { "type": "string", "example": "astronomyapi" },
-          "name": { "type": "string", "example": "AstronomyAPI Studio Moon Phase" },
-          "fallbackUsed": { "type": "boolean" }
+          "provider": { "type": "string", "example": "nasa_svs" },
+          "name": { "type": "string", "example": "NASA Scientific Visualization Studio" },
+          "fallbackUsed": { "type": "boolean" },
+          "api": { "type": "string", "example": "NASA SVS Dial-A-Moon" },
+          "credit": { "type": "string", "example": "NASA Scientific Visualization Studio" }
         }
       },
       "MoonPhase": {

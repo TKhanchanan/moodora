@@ -21,6 +21,7 @@ type Config struct {
 	RedisURL     string
 	Storage      StorageConfig
 	AstronomyAPI AstronomyAPIConfig
+	NASASVS      NASASVSConfig
 	Moon         MoonConfig
 	DevUserID    string
 	CORS         CORSConfig
@@ -29,6 +30,11 @@ type Config struct {
 type AstronomyAPIConfig struct {
 	AppID          string
 	AppSecret      string
+	BaseURL        string
+	TimeoutSeconds int
+}
+
+type NASASVSConfig struct {
 	BaseURL        string
 	TimeoutSeconds int
 }
@@ -71,6 +77,10 @@ func Load() (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
+	nasaTimeout, err := positiveIntEnv("NASA_SVS_TIMEOUT_SECONDS", "10")
+	if err != nil {
+		return Config{}, err
+	}
 
 	cfg := Config{
 		AppName:     getEnv("APP_NAME", "Moodora"),
@@ -89,6 +99,10 @@ func Load() (Config, error) {
 		Moon: MoonConfig{
 			Provider:        getEnv("MOON_PROVIDER", "astronomyapi"),
 			CacheTTLSeconds: moonCacheTTL,
+		},
+		NASASVS: NASASVSConfig{
+			BaseURL:        getEnv("NASA_SVS_BASE_URL", "https://svs.gsfc.nasa.gov/api"),
+			TimeoutSeconds: nasaTimeout,
 		},
 		CORS: CORSConfig{
 			AllowedOrigins: splitCSV(getEnv("CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")),
