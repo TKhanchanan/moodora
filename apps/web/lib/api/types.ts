@@ -160,13 +160,25 @@ export type MoonByDate = {
   illumination: number;
   moonAge: number;
   imageUrl: string;
-  imageSource: string;
+  imageAltText: string;
+  imageWidth: number;
+  imageHeight: number;
   interpretation: string;
   calculationMethodVersion: string;
+  resolvedTimeUtc: string;
+  distanceKm: number;
+  diameterArcsec: number;
+  posAngle: number;
+  subSolarLon: number;
+  subSolarLat: number;
+  subEarthLon: number;
+  subEarthLat: number;
   source: {
     provider: string;
     name: string;
     fallbackUsed: boolean;
+    api: string;
+    credit: string;
   };
 };
 
