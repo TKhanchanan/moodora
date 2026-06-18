@@ -30,20 +30,24 @@ export const phaseNameEn: Record<MoonPhaseCode, string> = {
   waning_crescent: "Waning Crescent"
 };
 
-export function formatDistanceKm(km: number): string {
+export function formatDistanceKm(km?: number): string {
+  if (km == null) return "—";
   return `${Math.round(km).toLocaleString()} km`;
 }
 
-export function formatDiameterArcsec(arcsec: number): string {
+export function formatDiameterArcsec(arcsec?: number): string {
+  if (arcsec == null) return "\u2014";
   return `${arcsec.toFixed(1)}"`;
 }
 
-export function formatCoord(deg: number): string {
+export function formatCoord(deg?: number): string {
+  if (deg == null) return "\u2014";
   const dir = deg >= 0 ? "E" : "W";
   return `${Math.abs(deg).toFixed(1)}\u00b0 ${dir}`;
 }
 
-export function formatCoordLat(deg: number): string {
+export function formatCoordLat(deg?: number): string {
+  if (deg == null) return "\u2014";
   const dir = deg >= 0 ? "N" : "S";
   return `${Math.abs(deg).toFixed(1)}\u00b0 ${dir}`;
 }

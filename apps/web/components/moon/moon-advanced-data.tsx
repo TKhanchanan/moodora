@@ -26,7 +26,7 @@ export function MoonAdvancedData({ moon }: MoonAdvancedDataProps) {
 
       {expanded && (
         <div className="grid grid-cols-2 gap-3 px-5 pb-5 sm:grid-cols-3">
-          <DataCell label="Position Angle" value={`${moon.posAngle.toFixed(1)}\u00b0`} />
+          <DataCell label="Position Angle" value={moon.posAngle != null ? `${moon.posAngle.toFixed(1)}\u00b0` : "\u2014"} />
           <DataCell label="Sub-Solar Lon" value={formatCoord(moon.subSolarLon)} />
           <DataCell label="Sub-Solar Lat" value={formatCoordLat(moon.subSolarLat)} />
           <DataCell label="Sub-Earth Lon" value={formatCoord(moon.subEarthLon)} />
