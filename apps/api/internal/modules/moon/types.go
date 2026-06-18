@@ -73,3 +73,31 @@ type APOD struct {
 	URL         string `json:"url"`
 	MediaType   string `json:"mediaType"`
 }
+
+const NASASVSCalculationMethodVersion = "nasa_svs_dialamoon_v1"
+
+type NASASVSPhaseData struct {
+	Image       NASASVSImage `json:"image"`
+	Time        string       `json:"time"`
+	Phase       float64      `json:"phase"`
+	Obscuration float64      `json:"obscuration"`
+	Age         float64      `json:"age"`
+	Diameter    float64      `json:"diameter"`
+	Distance    float64      `json:"distance"`
+	PosAngle    float64      `json:"posangle"`
+	SubSolLon   float64      `json:"subsolar_lon"`
+	SubSolLat   float64      `json:"subsolar_lat"`
+	SubEarthLon float64      `json:"subearth_lon"`
+	SubEarthLat float64      `json:"subearth_lat"`
+}
+
+type NASASVSImage struct {
+	ID        int    `json:"id"`
+	URL       string `json:"url"`
+	Filename  string `json:"filename"`
+	MediaType string `json:"media_type"`
+	AltText   string `json:"alt_text"`
+	Width     int    `json:"width"`
+	Height    int    `json:"height"`
+	Pixels    int    `json:"pixels"`
+}
